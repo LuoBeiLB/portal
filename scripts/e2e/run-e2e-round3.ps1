@@ -1,6 +1,6 @@
 ﻿# 第 3 轮端到端自验（幂等：先清干净再跑）
 #
-# 用法（在 portal/server 下）：powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run-e2e-round3.ps1
+# 用法（在 portal 下）：powershell -NoProfile -ExecutionPolicy Bypass -File scripts\e2e\run-e2e-round3.ps1
 #
 # 做五件事：
 #   1. 杀掉占用 3000 / 8081 的残留进程（手工测试最容易在这里翻车）
@@ -13,11 +13,12 @@
 # 会按 ANSI 解码，中文注释里的引号会打乱语法，报出与真实原因无关的 ParserError。
 
 $ErrorActionPreference = 'Stop'
-# 本脚本在 server/scripts/e2e/ 下：上跳一层是 scripts/，再上跳是 server/
+# 本脚本在 scripts/e2e/ 下：上跳一层是 scripts/，再上跳是仓库根（package.json 所在）
 $scripts = Split-Path -Parent $PSScriptRoot
-$server = Split-Path -Parent $scripts
-$repoRoot = Split-Path -Parent (Split-Path -Parent $server)
-$redisCli = Join-Path $repoRoot '.tools\redis\redis-cli.exe'
+$appRoot = Split-Path -Parent $scripts
+# 仓库根 = 工作区的 portal/，它的父目录才是工作区根（.tools 在那里）
+$workspaceRoot = Split-Path -Parent $appRoot
+$redisCli = Join-Path $workspaceRoot '.tools\redis\redis-cli.exe'
 
 # 专属端口与专属库：避免与开发机上正在运行的门户实例冲突（见第 1 步注释）
 $appPort = 3300
@@ -37,7 +38,7 @@ function Stop-ListenerOnPort {
     Start-Sleep -Seconds 2
 }
 
-Push-Location $server
+Push-Location $appRoot
 $app = $null
 $stub = $null
 $exitCode = 1
@@ -106,12 +107,12 @@ try {
     Write-Host "  - 端口:   $appPort（不用 3000，避免与开发实例抢端口）"
 
     $stub = Start-Process -FilePath 'node' -ArgumentList 'scripts/e2e/stub-product-server.cjs' `
-        -WorkingDirectory $server -RedirectStandardOutput "$env:TEMP\stub-run.txt" `
+        -WorkingDirectory $appRoot -RedirectStandardOutput "$env:TEMP\stub-run.txt" `
         -RedirectStandardError "$env:TEMP\stub-run-err.txt" -PassThru -WindowStyle Hidden
     Start-Sleep -Seconds 2
 
     $app = Start-Process -FilePath 'node' -ArgumentList 'dist/main.js' `
-        -WorkingDirectory $server -RedirectStandardOutput "$env:TEMP\portal-run.txt" `
+        -WorkingDirectory $appRoot -RedirectStandardOutput "$env:TEMP\portal-run.txt" `
         -RedirectStandardError "$env:TEMP\portal-run-err.txt" -PassThru -WindowStyle Hidden
 
     # 健康检查必须打在**自己的端口**上。

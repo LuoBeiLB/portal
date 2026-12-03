@@ -6,7 +6,7 @@
  * 本脚本只是把那一步单独拿出来，方便你手动打产品侧的内网接口 —— 比如验证云手机有没有
  * 正确实现 `htm`/`htu`/`qs`/`body_sha256`/`jti` 那些校验。
  *
- * 用法（在 portal/server 下）：
+ * 用法（在 portal 下）：
  *
  *   # GET（无 query）
  *   node scripts/ops/mint-service-token.cjs --product phone --path /api/internal/products
@@ -102,7 +102,7 @@ function main() {
   if (!path) throw new Error('缺少 --path（如 /api/internal/products）');
 
   const privateKeyFile = process.env.JWT_PRIVATE_KEY_FILE;
-  if (!privateKeyFile) throw new Error('缺少 JWT_PRIVATE_KEY_FILE（约定在 portal/server/.env）');
+  if (!privateKeyFile) throw new Error('缺少 JWT_PRIVATE_KEY_FILE（约定在 portal/.env）');
   const privateKey = readFileSync(resolve(privateKeyFile), 'utf8');
 
   const kid = process.env.JWT_KID;

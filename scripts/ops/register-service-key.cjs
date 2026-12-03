@@ -2,7 +2,7 @@
 /**
  * 登记产品公钥到 `p_service_key`（docs/27 §10）。
  *
- * 用法（在 portal/server 目录下）：
+ * 用法（在 portal 目录下）：
  *
  *   # 登记 / 更新一把公钥
  *   node scripts/ops/register-service-key.cjs register \
@@ -158,7 +158,7 @@ function loadPublicKey(pemPath) {
 async function connect() {
   const missing = ['DB_HOST', 'DB_USERNAME', 'DB_DATABASE'].filter((k) => !process.env[k]);
   if (missing.length > 0) {
-    throw new Error(`缺少数据库环境变量：${missing.join(', ')}（确认在 portal/server 下执行，或 .env 存在）`);
+    throw new Error(`缺少数据库环境变量：${missing.join(', ')}（确认在 portal 下执行，或 .env 存在）`);
   }
   const conn = await mysql.createConnection({
     host: process.env.DB_HOST,

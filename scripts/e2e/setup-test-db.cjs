@@ -59,7 +59,7 @@ const mysql = require('mysql2/promise');
   console.log('  执行迁移 …');
   const cli = resolve(process.cwd(), 'node_modules/typeorm/cli-ts-node-commonjs.js');
   if (!existsSync(cli)) {
-    console.error(`  ✗ 找不到 ${cli}（请先在 portal/server 下 npm install）`);
+    console.error(`  ✗ 找不到 ${cli}（请先在 portal 下 npm install）`);
     process.exit(1);
   }
 

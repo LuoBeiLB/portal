@@ -1,7 +1,7 @@
 /**
  * 门户后端接口自验脚本 —— 一条命令走完全部对外接口。
  *
- * 用法（在 portal/server 目录下）：
+ * 用法（在 portal 目录下）：
  *   node scripts/verify-api.cjs                                  # 验本地 127.0.0.1:3000
  *   node scripts/verify-api.cjs http://x.x.x.x:3000              # 验远端
  *   node scripts/verify-api.cjs http://x.x.x.x:3000 admin <密码>  # 指定管理员账号（默认取 .env）

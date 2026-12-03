@@ -1,17 +1,18 @@
 ﻿# 开通失败 → 自动退款 路径验证
 #
-# 用法（在 portal/server 下）：
+# 用法（在 portal 下）：
 #   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\e2e\run-e2e-refund.ps1
 #
 # 与 run-e2e-round3.ps1 的区别：产品桩以 PROVISION_MODE=fail 启动，
 # 对任何 provision 都返回 4004（业务失败、不重试），用来验证门户的自动退款闭环。
 
 $ErrorActionPreference = 'Stop'
-# 本脚本在 server/scripts/e2e/ 下：上跳一层是 scripts/，再上跳是 server/
+# 本脚本在 scripts/e2e/ 下：上跳一层是 scripts/，再上跳是仓库根（package.json 所在）
 $scripts = Split-Path -Parent $PSScriptRoot
-$server = Split-Path -Parent $scripts
-$repoRoot = Split-Path -Parent (Split-Path -Parent $server)
-$redisCli = Join-Path $repoRoot '.tools\redis\redis-cli.exe'
+$appRoot = Split-Path -Parent $scripts
+# 仓库根 = 工作区的 portal/，它的父目录才是工作区根（.tools 在那里）
+$workspaceRoot = Split-Path -Parent $appRoot
+$redisCli = Join-Path $workspaceRoot '.tools\redis\redis-cli.exe'
 
 function Stop-ListenerOnPort {
     param([int]$Port)
@@ -27,7 +28,7 @@ function Stop-ListenerOnPort {
     Start-Sleep -Seconds 2
 }
 
-Push-Location $server
+Push-Location $appRoot
 $app = $null
 $stub = $null
 $exitCode = 1
@@ -66,12 +67,12 @@ try {
     $env:APP_PORT = '3301'
     $env:DB_DATABASE = 'cloud_portal_e2e'
     $stub = Start-Process -FilePath 'node' -ArgumentList 'scripts/e2e/stub-product-server.cjs' `
-        -WorkingDirectory $server -RedirectStandardOutput "$env:TEMP\stub-refund.txt" `
+        -WorkingDirectory $appRoot -RedirectStandardOutput "$env:TEMP\stub-refund.txt" `
         -RedirectStandardError "$env:TEMP\stub-refund-err.txt" -PassThru -WindowStyle Hidden
     Start-Sleep -Seconds 2
 
     $app = Start-Process -FilePath 'node' -ArgumentList 'dist/main.js' `
-        -WorkingDirectory $server -RedirectStandardOutput "$env:TEMP\portal-refund.txt" `
+        -WorkingDirectory $appRoot -RedirectStandardOutput "$env:TEMP\portal-refund.txt" `
         -RedirectStandardError "$env:TEMP\portal-refund-err.txt" -PassThru -WindowStyle Hidden
 
     $ready = $false

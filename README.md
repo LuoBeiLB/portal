@@ -162,7 +162,7 @@ scripts/
 | `node scripts/tools/ensure-ps1-bom.cjs` | 给 `scripts/` 下所有 `.ps1` 补 UTF-8 BOM（没有 BOM 时 PowerShell 5.1 会按 ANSI 解码中文注释并报假语法错） |
 | `npm run lint` | ESLint |
 
-> **所有脚本都要求从 `portal/server` 目录运行**（脚本内部用 `process.cwd()` 解析 `.env`、`node_modules`、`dist`），
+> **所有脚本都要求从 `portal` 目录运行**（脚本内部用 `process.cwd()` 解析 `.env`、`node_modules`、`dist`），
 > 但它们**本身可以放在任意子目录**——本次分层就是靠这一点做到的。
 
 ### 脚本约定（2026-10-13 清理后）
